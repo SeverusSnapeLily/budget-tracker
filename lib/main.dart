@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'screens/add_expense_screen.dart';
 
 void main() {
   runApp(const BudgetTrackerApp());
@@ -36,7 +37,14 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddExpenseScreen(),
+            ),
+          );
+        },
         child: const Icon(Icons.add),
       ),
     );

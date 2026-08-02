@@ -4,20 +4,46 @@ import '../models/category.dart';
 import '../models/expense.dart';
 
 class AddExpenseScreen extends StatefulWidget {
-  const AddExpenseScreen({super.key});
+  final Expense? expense;
+
+  const AddExpenseScreen({
+    super.key,
+    this.expense,
+  });
 
   @override
   State<AddExpenseScreen> createState() => _AddExpenseScreenState();
 }
 
 class _AddExpenseScreenState extends State<AddExpenseScreen> {
+  static const _sectionTitleStyle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.bold,
+  );
+
   final _formKey = GlobalKey<FormState>();
 
   DateTime _selectedDate = DateTime.now();
   ExpenseCategory _selectedCategory = ExpenseCategory.green;
 
-  final TextEditingController _reasonController = TextEditingController();
-  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _reasonController =
+      TextEditingController();
+
+  final TextEditingController _amountController =
+      TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.expense != null) {
+      _selectedDate = widget.expense!.date;
+      _selectedCategory = widget.expense!.category;
+      _reasonController.text = widget.expense!.reason;
+      _amountController.text =
+          widget.expense!.amount.toString();
+    }
+  }
 
   @override
   void dispose() {
@@ -68,143 +94,160 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       amount: amount,
     );
 
-    debugPrint("Expense Created");
-    debugPrint("----------------");
-    debugPrint("Date: ${expense.date}");
-    debugPrint("Category: ${expense.category}");
-    debugPrint("Reason: ${expense.reason}");
-    debugPrint("Amount: ${expense.amount}");
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Expense saved!"),
+      SnackBar(
+        content: Text(
+          widget.expense == null
+              ? "Expense saved!"
+              : "Expense updated!",
+        ),
       ),
     );
 
-    Navigator.pop(context);
+    Navigator.pop(context, expense);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add Expense"),
+        title: Text(
+          widget.expense == null
+              ? "Add Expense"
+              : "Edit Expense",
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Date",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Date",
+                  style: _sectionTitleStyle,
                 ),
-              ),
 
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-              OutlinedButton.icon(
-                onPressed: _selectDate,
-                icon: const Icon(Icons.calendar_today),
-                label: Text(_formatDate(_selectedDate)),
-              ),
-
-              const SizedBox(height: 24),
-
-              const Text(
-                "Category",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                OutlinedButton.icon(
+                  onPressed: _selectDate,
+                  icon: const Icon(Icons.calendar_today),
+                  label: Text(
+                    _formatDate(_selectedDate),
+                  ),
                 ),
-              ),
 
-              RadioListTile<ExpenseCategory>(
-                title: const Text("Green"),
-                value: ExpenseCategory.green,
-                groupValue: _selectedCategory,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedCategory = value!;
-                  });
-                },
-              ),
+                const SizedBox(height: 24),
 
-              RadioListTile<ExpenseCategory>(
-                title: const Text("Yellow"),
-                value: ExpenseCategory.yellow,
-                groupValue: _selectedCategory,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedCategory = value!;
-                  });
-                },
-              ),
-
-              RadioListTile<ExpenseCategory>(
-                title: const Text("Red"),
-                value: ExpenseCategory.red,
-                groupValue: _selectedCategory,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedCategory = value!;
-                  });
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _reasonController,
-                decoration: const InputDecoration(
-                  labelText: "Reason",
-                  border: OutlineInputBorder(),
+                const Text(
+                  "Category",
+                  style: _sectionTitleStyle,
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return "Please enter a reason.";
-                  }
-                  return null;
-                },
-              ),
 
-              const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
-              TextFormField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: "Amount",
-                  border: OutlineInputBorder(),
+                SegmentedButton<ExpenseCategory>(
+                  segments: const [
+                    ButtonSegment(
+                      value: ExpenseCategory.green,
+                      icon: Icon(
+                        Icons.circle,
+                        color: Colors.green,
+                      ),
+                      label: Text("Green"),
+                    ),
+                    ButtonSegment(
+                      value: ExpenseCategory.yellow,
+                      icon: Icon(
+                        Icons.circle,
+                        color: Colors.amber,
+                      ),
+                      label: Text("Yellow"),
+                    ),
+                    ButtonSegment(
+                      value: ExpenseCategory.red,
+                      icon: Icon(
+                        Icons.circle,
+                        color: Colors.red,
+                      ),
+                      label: Text("Red"),
+                    ),
+                  ],
+                  selected: {_selectedCategory},
+                  onSelectionChanged: (selected) {
+                    setState(() {
+                      _selectedCategory = selected.first;
+                    });
+                  },
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return "Please enter an amount.";
-                  }
-                  return null;
-                },
-              ),
 
-              const Spacer(),
+                const SizedBox(height: 24),
 
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _saveExpense,
-                  child: const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      "Save",
-                      style: TextStyle(fontSize: 18),
+                TextFormField(
+                  controller: _reasonController,
+                  decoration: const InputDecoration(
+                    labelText: "Reason",
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return "Please enter a reason.";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _amountController,
+                  keyboardType:
+                      TextInputType.number,
+                  decoration: const InputDecoration(
+                    prefixText: "₹ ",
+                    labelText: "Amount",
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return "Please enter an amount.";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 32),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _saveExpense,
+                    icon: const Icon(Icons.save),
+                    label: Padding(
+                      padding:
+                          const EdgeInsets.symmetric(
+                        vertical: 16,
+                      ),
+                      child: Text(
+                        widget.expense == null
+                            ? "Save Expense"
+                            : "Update Expense",
+                        style: const TextStyle(
+                          fontSize: 18,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
